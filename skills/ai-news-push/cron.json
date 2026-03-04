@@ -1,0 +1,19 @@
+# AI 新闻推送 Cron 配置
+# 
+# 使用方法：将此文件复制到 ~/.openclaw/cron/ 目录
+# 或者直接用 openclaw cron add 命令添加
+#
+# 定时: 每天上午 10:00
+# 时区: Asia/Hong_Kong
+
+{
+  "skill": "ai-news-push",
+  "schedule": "0 10 * * *",
+  "timezone": "Asia/Hong_Kong",
+  "enabled": true,
+  "description": "每天 10 点推送最新 AI 新闻",
+  "action": {
+    "type": "message",
+    "template": "markdown"
+  }
+}
