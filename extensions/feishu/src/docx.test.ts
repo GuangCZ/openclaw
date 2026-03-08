@@ -357,6 +357,37 @@ describe("feishu_doc image fetch hardening", () => {
     expect(result.details.requester_permission_added).toBeUndefined();
   });
 
+  it("create writes initial markdown content when provided", async () => {
+    convertMock.mockResolvedValueOnce({
+      code: 0,
+      data: {
+        blocks: [{ block_type: 2, block_id: "text_block_1" }],
+        first_level_block_ids: ["text_block_1"],
+      },
+    });
+    blockDescendantCreateMock.mockResolvedValueOnce({
+      code: 0,
+      data: { children: [{ block_type: 2, block_id: "text_block_1" }] },
+    });
+
+    const feishuDocTool = resolveFeishuDocTool({
+      messageChannel: "feishu",
+      requesterSenderId: "ou_123",
+    });
+
+    const result = await feishuDocTool.execute("tool-call", {
+      action: "create",
+      title: "Demo",
+      content: "# Hello",
+    });
+
+    expect(result.details.document_id).toBe("doc_created");
+    expect(result.details.success).toBe(true);
+    expect(result.details.blocks_added).toBe(1);
+    expect(result.details.requester_permission_added).toBe(true);
+    expect(blockDescendantCreateMock).toHaveBeenCalledTimes(1);
+  });
+
   it("returns an error when create response omits document_id", async () => {
     documentCreateMock.mockResolvedValueOnce({
       code: 0,
