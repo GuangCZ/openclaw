@@ -9,6 +9,15 @@ let lastAppliedDispatcherKey: string | null = null;
 
 type DispatcherKind = "agent" | "env-proxy" | "unsupported";
 
+function hasProxyEnvConfigured(): boolean {
+  const proxyUrl =
+    process.env.HTTPS_PROXY ||
+    process.env.HTTP_PROXY ||
+    process.env.https_proxy ||
+    process.env.http_proxy;
+  return typeof proxyUrl === "string" && proxyUrl.trim().length > 0;
+}
+
 function resolveDispatcherKind(dispatcher: unknown): DispatcherKind {
   const ctorName = (dispatcher as { constructor?: { name?: string } })?.constructor?.name;
   if (typeof ctorName !== "string" || ctorName.length === 0) {
@@ -73,10 +82,12 @@ export function ensureGlobalUndiciStreamTimeouts(opts?: { timeoutMs?: number }):
     return;
   }
 
-  const kind = resolveDispatcherKind(dispatcher);
-  if (kind === "unsupported") {
+  const currentKind = resolveDispatcherKind(dispatcher);
+  if (currentKind === "unsupported") {
     return;
   }
+  const kind =
+    currentKind === "agent" && hasProxyEnvConfigured() ? ("env-proxy" as const) : currentKind;
 
   const autoSelectFamily = resolveAutoSelectFamily();
   const nextKey = resolveDispatcherKey({ kind, timeoutMs, autoSelectFamily });
